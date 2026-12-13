@@ -8,3 +8,10 @@ The source repositories retain their original histories and licenses. No third-p
 ## iOS dependency source lock (0.3.0)
 
 See `platform/ios/dependencies/sources.tsv` for exact original repositories and revisions. SDL, Bullet, OpenAL Soft, LZ4, Lua, FFmpeg, OpenSceneGraph, MyGUI and GL4ES remain third-party projects; their authorship and per-source license terms are preserved in their fetched repositories. Review the licenses, static-link obligations and source distribution requirements before shipping binaries. No third-party code is represented as original OpenMW-Mobile code.
+
+## Source snapshot provenance (0.3.1 migration)
+
+- OpenMW: tree `c22927e46920fe2c2e26e8ac4272135d60eb6a76` (3,700 tracked blobs), original `AUTHORS.md` and `LICENSE` retained.
+- Android: tree `079c6289cd1b8d2bd0b2e3c6459f2d5a77cceb01` (660 tracked blobs), original license and notices retained.
+
+The planned import records source snapshots, not their historical commits. OpenMW-Mobile commit authorship identifies the maintainer's import and downstream work only; upstream authors remain credited in the original files and repositories. Additional dependencies are pinned separately.

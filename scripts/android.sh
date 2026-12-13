@@ -9,13 +9,22 @@ case "$MODE" in prepare|native|package) ;; *) echo "Usage: $0 prepare|native|pac
 [[ "$(uname -s)" == Linux ]] || { echo "Use Linux x86_64 or WSL2." >&2; exit 2; }
 [[ "$(uname -m)" == x86_64 ]] || { echo "Upstream NDK setup expects Linux x86_64." >&2; exit 2; }
 python3 "$ROOT/scripts/verify_sources.py"
-PIN="$(git -C "$UP" rev-parse HEAD)"
+ENTRY_MODE="$(git -C "$ROOT" ls-tree HEAD -- platform/android/upstream | cut -d' ' -f1)"
+if [[ "$ENTRY_MODE" == 160000 ]]; then
+    PIN="$(git -C "$UP" rev-parse HEAD)"
+else
+    PIN="$(git -C "$ROOT" rev-parse HEAD:platform/android/upstream)"
+fi
 STAMP="$ROOT/build/android/source-revision"
 if [[ ! -d "$WORK" ]]; then
     mkdir -p "$ROOT/build/android"
     TMP="$(mktemp -d "$ROOT/build/android/stage.XXXXXX")"
     trap 'rm -rf "$TMP"' EXIT
-    git -C "$UP" archive "$PIN" source | tar -xf - -C "$TMP"
+    if [[ "$ENTRY_MODE" == 160000 ]]; then
+        git -C "$UP" archive "$PIN" source | tar -xf - -C "$TMP"
+    else
+        git -C "$ROOT" archive "$PIN" source | tar -xf - -C "$TMP"
+    fi
     mv "$TMP/source" "$WORK"
     printf '%s\n' "$PIN" > "$STAMP"
 fi

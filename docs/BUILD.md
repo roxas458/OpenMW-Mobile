@@ -3,7 +3,7 @@
 ## Android
 Use Linux x86_64 or WSL2 with Python 3.11+, CMake, GCC/G++, make, git, curl, wget, unzip, patch, gettext/envsubst, perl, autotools and build dependencies. For Gradle, JDK 17, Android SDK 35 and NDK 26.1.10909125. Upstream downloads its native NDK r26b. Gradle wrapper is 8.9, Android Gradle Plugin 8.7.2. Set ANDROID_HOME.
 
-Run git submodule update --init --recursive, then bash scripts/android.sh prepare, bash scripts/android.sh native, and bash scripts/android.sh package. Set JOBS to adjust native compilation concurrency. Missing OMWFX assets or release SHA mismatch remain possible blockers; retain original integrity checks. Debug APK uses a distinct test suffix.
+Before the 0.3.1 source migration, run git submodule update --init --recursive. After migration, a normal clone is sufficient. Then run bash scripts/android.sh prepare, bash scripts/android.sh native, and bash scripts/android.sh package. Set JOBS to adjust native compilation concurrency. Missing OMWFX assets or release SHA mismatch remain possible blockers; retain original integrity checks. Debug APK uses a distinct test suffix.
 
 ## iOS
 On macOS/Xcode with CMake 3.21+, git, make and Python 3:
@@ -14,7 +14,7 @@ On macOS/Xcode with CMake 3.21+, git, make and Python 3:
 - bash scripts/ios.sh stage — stage engine source with sandbox and SDL entry changes.
 - bash scripts/ios.sh engine — experimental configuration, not a complete build.
 
-The default prefix is build/ios/deps/prefix. OSG/MyGUI, graphics adapter, Boost, ICU and other dependencies, iOS bundle/host-tool adaptations and signing remain unresolved. No automatic builds enabled.
+The default prefix is build/ios/deps/prefix. OSG/MyGUI, graphics adapter, Boost, ICU and other dependencies, iOS bundle/host-tool adaptations and signing remain unresolved. No automatic builds enabled. The source-import workflow is manual only.
 
 ## Validation
 No native build, APK, IPA or device launch has been executed. Review third-party license notices and source obligations before distribution. The SDL probe is not gameplay.

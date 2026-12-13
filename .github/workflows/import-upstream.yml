@@ -1,0 +1,31 @@
+name: Import upstream sources (0.3.1)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: import-openmw-source
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main' && github.actor == 'roxas458'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          fetch-depth: 0
+      - name: Import and verify complete source trees
+        run: bash scripts/import_sources.sh
+      - name: Review staged changes
+        run: git diff --cached --stat
+      - name: Commit as authorized repository maintainer
+        env:
+          IMPORT_ACTOR: ${{ github.actor }}
+          IMPORT_ACTOR_ID: ${{ github.actor_id }}
+        run: |
+          git config user.name "$IMPORT_ACTOR"
+          git config user.email "${IMPORT_ACTOR_ID}+${IMPORT_ACTOR}@users.noreply.github.com"
+          git commit -m "0.3.1: import complete upstream source snapshots"
+          python3 scripts/verify_sources.py
+          git push origin HEAD:main

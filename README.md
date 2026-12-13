@@ -2,6 +2,8 @@
 
 Independent native Android and iOS/iPadOS port of OpenMW 0.51.0. GPL-3.0. No Bethesda game data is distributed.
 
+**Source migration:** pending; see [import instructions](docs/SOURCE_IMPORT.md).
+
 ## 0.3.0 — Native iOS Runtime & Cross-Platform Dependencies
 
 Pinned iOS dependency sources and initial cross-build recipes, SDL/GLES diagnostic app, and staged engine patches for the iOS sandbox and entry point. The Android native build adapter remains unchanged. This is not a playable release; neither platform has a verified build.
@@ -16,4 +18,4 @@ Android (Linux/WSL2): bash scripts/android.sh native, then bash scripts/android.
 
 iOS (macOS/Xcode): bash scripts/ios_dependencies.sh core; bash scripts/ios_dependencies.sh ffmpeg; bash scripts/ios.sh sdl-probe; bash scripts/ios.sh stage. Engine configuration remains experimental pending the graphics adapter and remaining dependencies.
 
-See docs/BUILD.md and platform/ios/README.md. No automatic builds are enabled. Upstream submodules remain immutable; see THIRD_PARTY.md and LICENSE.
+See docs/BUILD.md and platform/ios/README.md. No automatic builds are enabled. The two main source trees will be tracked directly after migration; see THIRD_PARTY.md and LICENSE.

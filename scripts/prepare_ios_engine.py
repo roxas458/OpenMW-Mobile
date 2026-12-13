@@ -26,7 +26,12 @@ def main():
         stage = Path(temp) / "source"
         stage.mkdir()
         archive = Path(temp) / "source.tar"
-        subprocess.run(["git", "-C", str(UP), "archive", "--format=tar", "-o", str(archive), PIN], check=True)
+        entry = subprocess.check_output(["git", "-C", str(ROOT), "ls-tree", "HEAD", "--", "engine/openmw"], text=True).split()
+        if entry[0] == "160000":
+            source_repo, source_ref = UP, PIN
+        else:
+            source_repo, source_ref = ROOT, "HEAD:engine/openmw"
+        subprocess.run(["git", "-C", str(source_repo), "archive", "--format=tar", "-o", str(archive), source_ref], check=True)
         subprocess.run(["tar", "-xf", str(archive), "-C", str(stage)], check=True)
         files = stage / "components/files"
         shutil.copyfile(ROOT / "platform/ios/runtime/iospath.hpp", files / "iospath.hpp")
