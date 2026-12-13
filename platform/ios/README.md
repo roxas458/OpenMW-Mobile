@@ -1,3 +1,5 @@
 # iOS integration
 
-Target physical ARM64 iPhone and iPad devices. Start from engine/openmw, not a Windows binary. Build SDL2 and native dependencies for iphoneos; disable desktop-only Qt targets; audit OpenSceneGraph/OpenGL shader compatibility and evaluate a GLES translation layer versus a Metal backend. Integrate app sandbox paths, SDL lifecycle, file import and touch input. First acceptance: compile/link on macOS, produce unsigned app, sign for testing, then reach the game menu with legal user-provided data. No iOS runtime is implemented yet.
+The UIKit probe implements application startup and sandbox directory creation for config, saves, data and logs. It is not OpenMW gameplay. The separate engine configuration script targets physical ARM64 iOS 15+ using Xcode, disables desktop tools and opts out of LuaJIT.
+
+Pending: build iOS-compatible SDL2, OpenSceneGraph, MyGUI, Bullet, Boost, FFmpeg, OpenAL, ICU and remaining dependencies; port renderer and lifecycle; link actual OpenMW; sign and test on device. No iOS engine or IPA has been built.

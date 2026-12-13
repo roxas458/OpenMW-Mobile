@@ -1,3 +1,5 @@
-# Android integration
+# Android native adapter
 
-The upstream submodule is a pinned reference port, not our APK. Audit its source layout and license notices, identify the matching NDK, engine patches, JNI/SDL entry point and Gradle app, then reproduce an arm64-v8a build before replacing branding or merging engine patches. Accept only an APK with native libraries and a verified launch on a physical Android device.
+Pinned Andiweli/CaveBros source is staged using git archive, preserving the submodule. The build reuses the upstream CMake superbuild, NDK r26b, ARM64, SDL2, JNI, GL4ES and OpenMW 0.51 patches. No runtime is rewritten. Generated native assets remain under build/android.
+
+Known blocker: the upstream tree excludes prebuilt JNI libraries and generated assets, including Android OMWFX. Its Gradle release checksum may not match a fresh native build. Preserve the gate and audit source-to-binary provenance before modifying release packaging. No APK is validated.
