@@ -15,3 +15,6 @@ See `platform/ios/dependencies/sources.tsv` for exact original repositories and 
 - Android: tree `079c6289cd1b8d2bd0b2e3c6459f2d5a77cceb01` (660 tracked blobs), original license and notices retained.
 
 The planned import records source snapshots, not their historical commits. OpenMW-Mobile commit authorship identifies the maintainer's import and downstream work only; upstream authors remain credited in the original files and repositories. Additional dependencies are pinned separately.
+
+## Root layout (0.3.2)
+The complete OpenMW snapshot is relocated to the root. Original README, ignore rules and CI metadata are under `upstream-meta/openmw/`; original `AUTHORS.md`, `LICENSE`, `CONTRIBUTING.md` and `CHANGELOG.md` are at the root. The Android snapshot is unchanged at `platform/android/upstream`. The original engine and Android tree hashes remain documented above. Imported authorship is not reassigned.

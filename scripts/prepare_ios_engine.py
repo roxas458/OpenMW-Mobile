@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage a pinned source snapshot and apply the reviewed iOS path/entry edits."""
+"""Stage the committed root engine and apply the reviewed iOS path/entry edits."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -7,9 +7,8 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-UP = ROOT / "engine/openmw"
 DEST = ROOT / "build/ios/engine-source"
-PIN = "f4bec41444214a7903bebd178389ca22ca13f646"
+SOURCE_PATHS = [".clang-format",".clang-tidy",".editorconfig",".resubmitted_merge_requests.txt","AUTHORS.md","CHANGELOG.md","CI","CMakeLists.txt","CONTRIBUTING.md","LICENSE","apps","cmake","components","docker","docs","extern","files","manual","scripts"]
 
 def replace(path, before, after):
     text = path.read_text()
@@ -26,12 +25,9 @@ def main():
         stage = Path(temp) / "source"
         stage.mkdir()
         archive = Path(temp) / "source.tar"
-        entry = subprocess.check_output(["git", "-C", str(ROOT), "ls-tree", "HEAD", "--", "engine/openmw"], text=True).split()
-        if entry[0] == "160000":
-            source_repo, source_ref = UP, PIN
-        else:
-            source_repo, source_ref = ROOT, "HEAD:engine/openmw"
-        subprocess.run(["git", "-C", str(source_repo), "archive", "--format=tar", "-o", str(archive), source_ref], check=True)
+        revision = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+        subprocess.run(["git", "-C", str(ROOT), "archive", "--format=tar", "-o", str(archive),
+                        revision, "--", *SOURCE_PATHS], check=True)
         subprocess.run(["tar", "-xf", str(archive), "-C", str(stage)], check=True)
         files = stage / "components/files"
         shutil.copyfile(ROOT / "platform/ios/runtime/iospath.hpp", files / "iospath.hpp")
@@ -44,7 +40,7 @@ def main():
         replace(stage / "CMakeLists.txt",
                 "if (NOT WIN32 AND NOT ANDROID)\n    include(cmake/CheckLuaCustomAllocator.cmake)",
                 "if (NOT WIN32 AND NOT ANDROID AND NOT CMAKE_CROSSCOMPILING)\n    include(cmake/CheckLuaCustomAllocator.cmake)")
-        (stage / ".openmw-mobile-source").write_text(PIN + "\n")
+        (stage / ".openmw-mobile-source").write_text(revision + "\n")
         stage.rename(DEST)
     print(f"Staged iOS engine sources: {DEST}")
 
