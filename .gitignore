@@ -1,0 +1,7 @@
+/build/
+/dist/
+*.apk
+*.ipa
+*.xcuserstate
+__pycache__/
+.DS_Store
