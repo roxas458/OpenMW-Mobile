@@ -1,6 +1,0 @@
-[submodule "engine/openmw"]
-	path = engine/openmw
-	url = https://github.com/OpenMW/openmw.git
-[submodule "platform/android/upstream"]
-	path = platform/android/upstream
-	url = https://github.com/Andiweli/OpenMW-Android.git

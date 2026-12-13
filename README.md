@@ -2,14 +2,14 @@
 
 Independent native Android and iOS/iPadOS port of OpenMW 0.51.0. GPL-3.0. No Bethesda game data is distributed.
 
-**Source migration:** pending; see [import instructions](docs/SOURCE_IMPORT.md).
+**Source migration:** complete. Both main source snapshots are tracked directly; no main-project submodules.
 
-## 0.3.0 — Native iOS Runtime & Cross-Platform Dependencies
+## 0.3.1 — Full Source Integration & Repository Restructuring
 
 Pinned iOS dependency sources and initial cross-build recipes, SDL/GLES diagnostic app, and staged engine patches for the iOS sandbox and entry point. The Android native build adapter remains unchanged. This is not a playable release; neither platform has a verified build.
 
 ```sh
-git clone --recurse-submodules https://github.com/roxas458/OpenMW-Mobile.git
+git clone https://github.com/roxas458/OpenMW-Mobile.git
 cd OpenMW-Mobile
 python3 scripts/verify_sources.py
 ```
