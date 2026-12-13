@@ -1,14 +1,20 @@
-# Build instructions (0.2.0)
+# Build instructions (0.3.0)
 
 ## Android
-Use Linux x86_64 or WSL2 with Python 3.11+, CMake, GCC/G++, make, git, curl, wget, unzip, patch, gettext/envsubst, perl, autotools and build dependencies. For Gradle, JDK 17, Android SDK 35 and NDK 26.1.10909125. Upstream downloads its native NDK r26b. Gradle wrapper is 8.9, Android Gradle Plugin 8.7.2. Set ANDROID_HOME to the SDK path.
+Use Linux x86_64 or WSL2 with Python 3.11+, CMake, GCC/G++, make, git, curl, wget, unzip, patch, gettext/envsubst, perl, autotools and build dependencies. For Gradle, JDK 17, Android SDK 35 and NDK 26.1.10909125. Upstream downloads its native NDK r26b. Gradle wrapper is 8.9, Android Gradle Plugin 8.7.2. Set ANDROID_HOME.
 
-Run git submodule update --init --recursive, then bash scripts/android.sh prepare, bash scripts/android.sh native, and bash scripts/android.sh package. Set JOBS to adjust native compilation concurrency.
-
-Native compilation uses upstream patches and downloads dependencies. Review their licenses and hashes before redistribution. The ARM64 ELF check and original Gradle payload checks must pass. Missing OMWFX assets or a release SHA mismatch are known potential blockers. Do not copy arbitrary binaries or disable integrity checks. Debug APK uses a distinct test suffix, not a production release.
+Run git submodule update --init --recursive, then bash scripts/android.sh prepare, bash scripts/android.sh native, and bash scripts/android.sh package. Set JOBS to adjust native compilation concurrency. Missing OMWFX assets or release SHA mismatch remain possible blockers; retain original integrity checks. Debug APK uses a distinct test suffix.
 
 ## iOS
-On macOS with Xcode and CMake 3.21+, run bash scripts/ios.sh probe. This builds an unsigned diagnostic app only. For the actual engine, prepare an iOS ARM64 dependency prefix and run bash scripts/ios.sh engine /absolute/prefix to attempt configuration. This is not a complete engine build. Device signing and renderer integration remain open.
+On macOS/Xcode with CMake 3.21+, git, make and Python 3:
+- bash scripts/ios_dependencies.sh fetch — checkout all nine exact source revisions.
+- bash scripts/ios_dependencies.sh core — attempt static SDL2, Bullet, OpenAL, LZ4 and Lua builds.
+- bash scripts/ios_dependencies.sh ffmpeg — attempt restricted static FFmpeg cross-build.
+- bash scripts/ios.sh sdl-probe — attempt unsigned SDL/GLES diagnostic app.
+- bash scripts/ios.sh stage — stage engine source with sandbox and SDL entry changes.
+- bash scripts/ios.sh engine — experimental configuration, not a complete build.
+
+The default prefix is build/ios/deps/prefix. OSG/MyGUI, graphics adapter, Boost, ICU and other dependencies, iOS bundle/host-tool adaptations and signing remain unresolved. No automatic builds enabled.
 
 ## Validation
-No native build, APK, IPA or device launch has been executed in this milestone. No automated workflow is enabled.
+No native build, APK, IPA or device launch has been executed. Review third-party license notices and source obligations before distribution. The SDL probe is not gameplay.
