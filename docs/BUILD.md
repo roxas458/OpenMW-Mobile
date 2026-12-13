@@ -1,4 +1,4 @@
-# Build instructions (0.3.2)
+# Build instructions (0.4.0)
 
 ## Android
 Use Linux x86_64 or WSL2 with Python 3.11+, CMake, GCC/G++, make, git, curl, wget, unzip, patch, gettext/envsubst, perl, autotools and build dependencies. For Gradle, JDK 17, Android SDK 35 and NDK 26.1.10909125. Upstream downloads its native NDK r26b. Gradle wrapper is 8.9, Android Gradle Plugin 8.7.2. Set ANDROID_HOME.
@@ -21,3 +21,6 @@ No native build, APK, IPA or device launch has been executed. Review third-party
 
 ## Source layout
 The OpenMW source root is the repository root. Android's upstream project remains at platform/android/upstream; its superbuild still downloads the pinned OpenMW release. The iOS staging adapter archives the committed root engine files, excluding mobile platform trees and archived CI. Root CMake is the original desktop-oriented engine configuration, not a validated mobile build.
+
+## 0.4.0 build changes
+Android now consumes the committed local engine archive; upstream patches remain applied in the staged build. Move stale build/android aside before a new revision. For iOS: run `bash scripts/ios_dependencies.sh support`, `core`, `ffmpeg`, then `graphics` once a real iOS GL compatibility provider and additional dependencies are available. Set OPENMW_IOS_GL_INCLUDE_DIR and OPENMW_IOS_GL_LIBRARY if not using the default prefix. Run `bash scripts/ios.sh stage`, `bash scripts/ios.sh engine`, then `bash scripts/ios.sh build-engine` if configuration succeeds. `bash scripts/ios.sh metal-probe` is an unsigned independent diagnostic. `python3 scripts/audit_mobile_shaders.py` lists legacy GLSL features. See MOBILE_GRAPHICS.md for current blockers.

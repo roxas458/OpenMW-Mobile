@@ -27,11 +27,14 @@ namespace Files
 }
 
 #elif defined(macintosh) || defined(Macintosh) || defined(__APPLE__) || defined(__MACH__)
+#include <TargetConditionals.h>
+#if TARGET_OS_IOS
+#include <components/files/iospath.hpp>
+namespace Files { typedef IOSPath TargetPathType; }
+#else
 #include <components/files/macospath.hpp>
-namespace Files
-{
-    typedef MacOsPath TargetPathType;
-}
+namespace Files { typedef MacOsPath TargetPathType; }
+#endif
 
 #else
 #error "Unknown platform!"

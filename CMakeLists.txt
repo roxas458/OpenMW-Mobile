@@ -8,6 +8,15 @@ endif()
 
 project(OpenMW)
 
+# OpenMW-Mobile: iOS is not macOS. Require a real desktop-GL compatibility
+# provider rather than linking OpenGLES as if it exported desktop GL symbols.
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set(OPENMW_MOBILE_IOS TRUE)
+    set(OPENMW_IOS_GL_INCLUDE_DIR "" CACHE PATH "Directory containing compatibility GL/gl.h")
+    set(OPENMW_IOS_GL_LIBRARY "" CACHE FILEPATH "iOS ARM64 desktop GL compatibility library")
+    add_compile_definitions(OPENMW_MOBILE_IOS=1)
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -263,7 +272,21 @@ if(MSVC)
 endif()
 
 # Dependencies
-if (APPLE)
+if (OPENMW_MOBILE_IOS)
+    if(NOT EXISTS "${OPENMW_IOS_GL_INCLUDE_DIR}/GL/gl.h" OR NOT EXISTS "${OPENMW_IOS_GL_LIBRARY}")
+        message(FATAL_ERROR "iOS needs a built desktop-GL compatibility provider (headers and ARM64 library)")
+    endif()
+    set(OPENGL_INCLUDE_DIR "${OPENMW_IOS_GL_INCLUDE_DIR}")
+    set(OPENGL_gl_LIBRARY "${OPENMW_IOS_GL_LIBRARY}")
+    set(OPENGL_LIBRARIES "${OPENMW_IOS_GL_LIBRARY}")
+    set(OpenGL_FOUND TRUE)
+    set(OPENGL_FOUND TRUE)
+    if(NOT TARGET OpenGL::GL)
+        add_library(OpenGL::GL UNKNOWN IMPORTED)
+        set_target_properties(OpenGL::GL PROPERTIES IMPORTED_LOCATION "${OPENMW_IOS_GL_LIBRARY}"
+            INTERFACE_INCLUDE_DIRECTORIES "${OPENMW_IOS_GL_INCLUDE_DIR}")
+    endif()
+elseif (APPLE)
     # Force CMake to use the installed version of OpenGL on macOS
     set(_SAVE_CMAKE_FIND_FRAMEWORK ${CMAKE_FIND_FRAMEWORK})
     set(CMAKE_FIND_FRAMEWORK ONLY)
@@ -503,7 +526,7 @@ else(USE_LUAJIT)
     find_package(Lua REQUIRED)
     add_compile_definitions(NO_LUAJIT)
 endif(USE_LUAJIT)
-if (NOT WIN32 AND NOT ANDROID)
+if (NOT WIN32 AND NOT ANDROID AND NOT CMAKE_CROSSCOMPILING)
     include(cmake/CheckLuaCustomAllocator.cmake)
 endif()
 
@@ -530,15 +553,15 @@ if(MYGUI_STATIC)
     add_compile_definitions(MYGUI_STATIC)
 endif (MYGUI_STATIC)
 
-if (APPLE)
+if (APPLE AND NOT OPENMW_MOBILE_IOS)
     configure_file(${OpenMW_SOURCE_DIR}/files/mac/openmw-Info.plist.in
         "${APP_BUNDLE_DIR}/Contents/Info.plist")
 
     configure_file(${OpenMW_SOURCE_DIR}/files/mac/openmw.icns
         "${APP_BUNDLE_DIR}/Contents/Resources/OpenMW.icns" COPYONLY)
-endif (APPLE)
+endif ()
 
-if (NOT APPLE)  # this is modified for macOS use later in "apps/open[mw|cs]/CMakeLists.txt"
+if (NOT APPLE OR OPENMW_MOBILE_IOS)  # this is modified for macOS use later in "apps/open[mw|cs]/CMakeLists.txt"
     set(OPENMW_RESOURCES_ROOT ${OpenMW_BINARY_DIR})
 endif ()
 
@@ -546,17 +569,17 @@ add_subdirectory(files/)
 
 # Specify build paths
 
-if (APPLE)
+if (APPLE AND NOT OPENMW_MOBILE_IOS)
     set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${APP_BUNDLE_DIR}/Contents/MacOS")
     set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${APP_BUNDLE_DIR}/Contents/MacOS")
 
     if (OPENMW_OSX_DEPLOYMENT)
         SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
     endif()
-else (APPLE)
+else ()
     set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${OpenMW_BINARY_DIR}")
     set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${OpenMW_BINARY_DIR}")
-endif (APPLE)
+endif ()
 
 # Other files
 

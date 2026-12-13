@@ -9,6 +9,9 @@ case "$MODE" in prepare|native|package) ;; *) echo "Usage: $0 prepare|native|pac
 [[ "$(uname -m)" == x86_64 ]] || { echo "Upstream NDK setup expects Linux x86_64." >&2; exit 2; }
 python3 "$ROOT/scripts/verify_sources.py"
 PIN="$(git -C "$ROOT" rev-parse HEAD:platform/android/upstream)"
+ENGINE_REV="$(git -C "$ROOT" rev-parse HEAD)"
+BUILD_KEY="$PIN:$ENGINE_REV"
+ENGINE_ARCHIVE="$ROOT/build/android/openmw-$ENGINE_REV.tar.gz"
 STAMP="$ROOT/build/android/source-revision"
 if [[ ! -d "$WORK" ]]; then
     mkdir -p "$ROOT/build/android"
@@ -16,10 +19,16 @@ if [[ ! -d "$WORK" ]]; then
     trap 'rm -rf "$TMP"' EXIT
     git -C "$ROOT" archive "$PIN" source | tar -xf - -C "$TMP"
     mv "$TMP/source" "$WORK"
-    printf '%s\n' "$PIN" > "$STAMP"
+    printf '%s\n' "$BUILD_KEY" > "$STAMP"
 fi
-[[ -f "$STAMP" && "$(cat "$STAMP")" == "$PIN" ]] || { echo "Staged source mismatch; move build/android aside and retry." >&2; exit 3; }
+[[ -f "$STAMP" && "$(cat "$STAMP")" == "$BUILD_KEY" ]] || { echo "Staged source mismatch; move build/android aside and retry." >&2; exit 3; }
 [[ -f "$WORK/buildscripts/build.sh" && -f "$WORK/app/build.gradle" ]] || exit 3
+if [[ ! -f "$ENGINE_ARCHIVE" ]]; then
+    git -C "$ROOT" archive --format=tar.gz --prefix=openmw/ -o "$ENGINE_ARCHIVE.tmp" "$ENGINE_REV" -- \
+        CMakeLists.txt AUTHORS.md LICENSE apps components cmake extern files docs scripts CI
+    mv "$ENGINE_ARCHIVE.tmp" "$ENGINE_ARCHIVE"
+fi
+export OPENMW_MOBILE_SOURCE_ARCHIVE="$ENGINE_ARCHIVE"
 if [[ "$MODE" == prepare ]]; then
     printf 'Android source staged at %s\n' "$WORK"
     exit 0

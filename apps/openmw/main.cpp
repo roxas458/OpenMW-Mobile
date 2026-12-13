@@ -234,7 +234,10 @@ int runApplication(int argc, char* argv[])
     return 0;
 }
 
-#ifdef ANDROID
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+#if defined(ANDROID) || (defined(__APPLE__) && TARGET_OS_IOS)
 extern "C" int SDL_main(int argc, char** argv)
 #else
 int main(int argc, char** argv)

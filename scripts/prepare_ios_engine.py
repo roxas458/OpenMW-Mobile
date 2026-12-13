@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Stage the committed root engine and apply the reviewed iOS path/entry edits."""
+"""Stage the committed engine, including native iOS changes."""
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -29,17 +28,6 @@ def main():
         subprocess.run(["git", "-C", str(ROOT), "archive", "--format=tar", "-o", str(archive),
                         revision, "--", *SOURCE_PATHS], check=True)
         subprocess.run(["tar", "-xf", str(archive), "-C", str(stage)], check=True)
-        files = stage / "components/files"
-        shutil.copyfile(ROOT / "platform/ios/runtime/iospath.hpp", files / "iospath.hpp")
-        replace(files / "fixedpath.hpp",
-                "#include <components/files/macospath.hpp>\nnamespace Files\n{\n    typedef MacOsPath TargetPathType;\n}",
-                "#include <TargetConditionals.h>\n#if TARGET_OS_IOS\n#include <components/files/iospath.hpp>\nnamespace Files { typedef IOSPath TargetPathType; }\n#else\n#include <components/files/macospath.hpp>\nnamespace Files { typedef MacOsPath TargetPathType; }\n#endif")
-        maincpp = stage / "apps/openmw/main.cpp"
-        replace(maincpp, "#ifdef ANDROID\nextern \"C\" int SDL_main(int argc, char** argv)",
-                "#if defined(__APPLE__)\n#include <TargetConditionals.h>\n#endif\n#if defined(ANDROID) || (defined(__APPLE__) && TARGET_OS_IOS)\nextern \"C\" int SDL_main(int argc, char** argv)")
-        replace(stage / "CMakeLists.txt",
-                "if (NOT WIN32 AND NOT ANDROID)\n    include(cmake/CheckLuaCustomAllocator.cmake)",
-                "if (NOT WIN32 AND NOT ANDROID AND NOT CMAKE_CROSSCOMPILING)\n    include(cmake/CheckLuaCustomAllocator.cmake)")
         (stage / ".openmw-mobile-source").write_text(revision + "\n")
         stage.rename(DEST)
     print(f"Staged iOS engine sources: {DEST}")

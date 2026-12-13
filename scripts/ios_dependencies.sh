@@ -50,6 +50,26 @@ core)
         -DLZ4_BUILD_CLI=OFF -DLZ4_BUILD_LEGACY_LZ4C=OFF
     build_cmake lua "$ROOT/platform/ios/dependencies/lua" -DLUA_SOURCE_DIR="$SRC/lua"
     ;;
+graphics)
+    fetch_sources
+    GL_INCLUDE="${OPENMW_IOS_GL_INCLUDE_DIR:-$PREFIX/include}"
+    GL_LIBRARY="${OPENMW_IOS_GL_LIBRARY:-$PREFIX/lib/libGL.a}"
+    [[ -f "$GL_INCLUDE/GL/gl.h" && -f "$GL_LIBRARY" ]] || { echo "Provide an iOS ARM64 GL compatibility library and desktop GL headers first." >&2; exit 3; }
+    # Keep GL2 compatibility rather than pretending OpenMW shaders are GLES-native.
+    build_cmake osg "$SRC/osg" -DOPENGL_PROFILE=GL2 -DOSG_WINDOWING_SYSTEM=None \
+        -DOPENGL_INCLUDE_DIR="$GL_INCLUDE" -DOPENGL_gl_LIBRARY="$GL_LIBRARY" \
+        -DBUILD_OSG_APPLICATIONS=OFF -DBUILD_OSG_EXAMPLES=OFF -DBUILD_OSG_PLUGINS=ON \
+        -DDYNAMIC_OPENSCENEGRAPH=OFF -DDYNAMIC_OPENTHREADS=OFF
+    build_cmake mygui "$SRC/mygui" -DMYGUI_STATIC=ON -DMYGUI_RENDERSYSTEM=1 \
+        -DMYGUI_BUILD_DEMOS=OFF -DMYGUI_BUILD_TOOLS=OFF -DMYGUI_BUILD_PLUGINS=OFF \
+        -DMYGUI_DONT_USE_OBSOLETE=ON
+    ;;
+support)
+    fetch_sources
+    build_cmake zlib "$SRC/zlib" -DZLIB_BUILD_EXAMPLES=OFF
+    build_cmake jpeg "$SRC/jpeg" -DENABLE_SHARED=OFF -DENABLE_STATIC=ON -DWITH_SIMD=OFF -DWITH_TOOLS=OFF -DWITH_TESTS=OFF
+    build_cmake freetype "$SRC/freetype" -DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BROTLI=ON -DFT_DISABLE_PNG=ON -DFT_DISABLE_BZIP2=ON
+    ;;
 ffmpeg)
     fetch_sources
     mkdir -p "$BLD/ffmpeg"
@@ -65,5 +85,5 @@ ffmpeg)
     make -j"$JOBS"
     make install
     ;;
-*) echo "Usage: $0 fetch|core|ffmpeg" >&2; exit 2 ;;
+*) echo "Usage: $0 fetch|core|support|graphics|ffmpeg" >&2; exit 2 ;;
 esac

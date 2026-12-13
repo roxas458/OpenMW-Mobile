@@ -616,11 +616,22 @@ set(OPENMW_PATCH
         python3 ${CMAKE_SOURCE_DIR}/patches/openmw051-final/apply-android-levelup-cancel.py <SOURCE_DIR> &&
         python3 ${CMAKE_SOURCE_DIR}/patches/openmw051-final/apply-android-performance-0522.py <SOURCE_DIR>
 )
+# OpenMW-Mobile: use a verified local source archive when provided by our adapter.
+set(OPENMW_SOURCE_URL "https://github.com/OpenMW/openmw/archive/${OPENMW_VERSION}.tar.gz")
+set(OPENMW_SOURCE_HASH_ARGS "")
+if(DEFINED ENV{OPENMW_MOBILE_SOURCE_ARCHIVE})
+    set(OPENMW_SOURCE_URL "$ENV{OPENMW_MOBILE_SOURCE_ARCHIVE}")
+    if(NOT EXISTS "${OPENMW_SOURCE_URL}")
+        message(FATAL_ERROR "Local OpenMW source archive is missing")
+    endif()
+    file(SHA256 "${OPENMW_SOURCE_URL}" OPENMW_LOCAL_SHA)
+    set(OPENMW_SOURCE_HASH_ARGS URL_HASH SHA256=${OPENMW_LOCAL_SHA})
+endif()
 ExternalProject_Add(openmw
         DEPENDS boost openal osg mygui ffmpeg sdl2 bullet lz4 luajit libicu
 
-        URL https://github.com/OpenMW/openmw/archive/${OPENMW_VERSION}.tar.gz
-        #URL_HASH ${OPENMW_HASH}
+        URL "${OPENMW_SOURCE_URL}"
+        ${OPENMW_SOURCE_HASH_ARGS}
         DOWNLOAD_DIR ${download_dir}
 
         PATCH_COMMAND ${OPENMW_PATCH}

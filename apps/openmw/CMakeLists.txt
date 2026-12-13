@@ -145,6 +145,29 @@ if(BUILD_OPENMW)
             main.cpp
             androidmain.cpp
         )
+    elseif(OPENMW_MOBILE_IOS)
+        add_executable(openmw MACOSX_BUNDLE main.cpp)
+        set_target_properties(openmw PROPERTIES
+            MACOSX_BUNDLE_GUI_IDENTIFIER "org.openmwmobile.engine"
+            MACOSX_BUNDLE_BUNDLE_NAME "OpenMW-Mobile"
+            XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2")
+        if(TARGET SDL2::SDL2main)
+            target_link_libraries(openmw SDL2::SDL2main)
+        else()
+            message(FATAL_ERROR "iOS requires SDL2main")
+        endif()
+        foreach(framework UIKit Foundation OpenGLES CoreAudio AudioToolbox CoreVideo CoreMedia VideoToolbox)
+            find_library(OPENMW_IOS_${framework} ${framework} REQUIRED)
+            target_link_libraries(openmw ${OPENMW_IOS_${framework}})
+        endforeach()
+        add_custom_command(TARGET openmw POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${OpenMW_BINARY_DIR}/$<CONFIG>/resources" "$<TARGET_BUNDLE_DIR:openmw>/resources"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${OpenMW_BINARY_DIR}/$<CONFIG>/defaults.bin"
+                "${OpenMW_BINARY_DIR}/$<CONFIG>/gamecontrollerdb.txt"
+                "${OpenMW_BINARY_DIR}/openmw.cfg"
+                "$<TARGET_BUNDLE_DIR:openmw>")
     else()
         openmw_add_executable(openmw
             ${APPLE_BUNDLE_RESOURCES}
@@ -234,7 +257,7 @@ if (UNIX AND NOT APPLE)
     target_link_libraries(openmw-lib ${CMAKE_THREAD_LIBS_INIT})
 endif()
 
-if(APPLE AND BUILD_OPENMW)
+if(APPLE AND BUILD_OPENMW AND NOT OPENMW_MOBILE_IOS)
     set(BUNDLE_RESOURCES_DIR "${APP_BUNDLE_DIR}/Contents/Resources")
 
     set(OPENMW_RESOURCES_ROOT ${BUNDLE_RESOURCES_DIR})

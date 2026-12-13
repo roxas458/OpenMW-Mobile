@@ -18,3 +18,6 @@ The planned import records source snapshots, not their historical commits. OpenM
 
 ## Root layout (0.3.2)
 The complete OpenMW snapshot is relocated to the root. Original README, ignore rules and CI metadata are under `upstream-meta/openmw/`; original `AUTHORS.md`, `LICENSE`, `CONTRIBUTING.md` and `CHANGELOG.md` are at the root. The Android snapshot is unchanged at `platform/android/upstream`. The original engine and Android tree hashes remain documented above. Imported authorship is not reassigned.
+
+## 0.4.0
+Added pinned source references for zlib, libjpeg-turbo and FreeType in the iOS dependency lock. Original notices and per-library licensing remain applicable. The Android superbuild is modified to accept the local OpenMW source archive; original source and attribution are retained.
