@@ -21,3 +21,6 @@ The complete OpenMW snapshot is relocated to the root. Original README, ignore r
 
 ## 0.4.0
 Added pinned source references for zlib, libjpeg-turbo and FreeType in the iOS dependency lock. Original notices and per-library licensing remain applicable. The Android superbuild is modified to accept the local OpenMW source archive; original source and attribution are retained.
+
+## 0.5.0
+Pinned libpng source added. GL4ES remains the original third-party implementation with static iOS build settings; original licenses and notices apply.

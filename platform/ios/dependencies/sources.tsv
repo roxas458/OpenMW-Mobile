@@ -11,3 +11,4 @@ gl4es https://github.com/sisah2/gl4es.git 5ac069d82ad8ca2cc3c574484e4c5bad880db8
 zlib https://github.com/madler/zlib.git 51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf
 jpeg https://github.com/libjpeg-turbo/libjpeg-turbo.git f29eda648547b36aa594c4116c7764a6c8a079b9
 freetype https://github.com/freetype/freetype.git 920c5502cc3ddda88f6c7d85ee834ac611bb11cc
+png https://github.com/pnggroup/libpng.git ed217e3e601d8e462f7fd1e04bed43ac42212429

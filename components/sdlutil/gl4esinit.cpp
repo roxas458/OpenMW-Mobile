@@ -5,6 +5,7 @@
 
 // For glHint
 #include <GL/gl.h>
+#include <SDL_stdinc.h>
 
 extern "C"
 {
@@ -16,7 +17,11 @@ extern "C"
 
     void openmw_gl4es_GetMainFBSize(int* width, int* height)
     {
+#ifdef OPENMW_MOBILE_IOS
+        SDL_GL_GetDrawableSize(gWindow, width, height);
+#else
         SDL_GetWindowSize(gWindow, width, height);
+#endif
     }
 
     void openmw_gl4es_init(SDL_Window* window)
@@ -24,6 +29,9 @@ extern "C"
         gWindow = window;
         set_getprocaddress(SDL_GL_GetProcAddress);
         set_getmainfbsize(openmw_gl4es_GetMainFBSize);
+#ifdef OPENMW_MOBILE_IOS
+        SDL_setenv("LIBGL_ES", "2", 1);
+#endif
         initialize_gl4es();
 
         // merge glBegin/glEnd in beams and console

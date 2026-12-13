@@ -1,0 +1,46 @@
+name: Android experimental ARM64
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      JOBS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build autoconf automake libtool pkg-config gettext unzip wget curl patch perl python3 git zlib1g-dev bison flex
+      - name: Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;26.1.10909125"
+      - name: Prepare and compile local engine
+        shell: bash
+        run: |
+          mkdir -p build/logs
+          bash scripts/android.sh prepare 2>&1 | tee build/logs/android-prepare.log
+          bash scripts/android.sh native 2>&1 | tee build/logs/android-native.log
+      - name: Package verified APK
+        shell: bash
+        run: bash scripts/android.sh package 2>&1 | tee build/logs/android-package.log
+      - name: Upload diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-logs
+          path: build/logs/
+          if-no-files-found: warn
+      - name: Upload APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenMW-Mobile-android-experimental
+          path: build/android/source/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error

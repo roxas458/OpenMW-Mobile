@@ -50,6 +50,27 @@ core)
         -DLZ4_BUILD_CLI=OFF -DLZ4_BUILD_LEGACY_LZ4C=OFF
     build_cmake lua "$ROOT/platform/ios/dependencies/lua" -DLUA_SOURCE_DIR="$SRC/lua"
     ;;
+gl4es)
+    fetch_sources
+    # SDL owns the EAGL context; build GL4ES without its native window loader.
+    cmake -S "$SRC/gl4es" -B "$BLD/gl4es" -G Xcode \
+        -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDK" \
+        -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
+        -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO \
+        -DSTATICLIB=ON -DNOEGL=ON -DNOX11=ON -DNO_LOADER=ON \
+        -DNO_INIT_CONSTRUCTOR=ON -DGBM=OFF -DEGL_WRAPPER=OFF -DUSE_CLOCK=OFF
+    cmake --build "$BLD/gl4es" --config Release --target GL --parallel "$JOBS"
+    LIB="$(find "$BLD/gl4es" -type f -name libGL.a -print -quit)"
+    if [[ -z "$LIB" ]]; then
+        LIB="$(find "$SRC/gl4es/lib" -type f -name libGL.a -print -quit 2>/dev/null || true)"
+    fi
+    [[ -n "$LIB" ]] || { echo "GL4ES static output not found" >&2; exit 3; }
+    xcrun lipo -verify_arch arm64 "$LIB"
+    mkdir -p "$PREFIX/lib" "$PREFIX/include/gl4es"
+    cp "$LIB" "$PREFIX/lib/libGL.a"
+    cp -R "$SRC/gl4es/include/GL" "$PREFIX/include/"
+    cp "$SRC/gl4es/include/gl4esinit.h" "$SRC/gl4es/include/gl4eshint.h" "$PREFIX/include/gl4es/"
+    ;;
 graphics)
     fetch_sources
     GL_INCLUDE="${OPENMW_IOS_GL_INCLUDE_DIR:-$PREFIX/include}"
@@ -62,11 +83,12 @@ graphics)
         -DDYNAMIC_OPENSCENEGRAPH=OFF -DDYNAMIC_OPENTHREADS=OFF
     build_cmake mygui "$SRC/mygui" -DMYGUI_STATIC=ON -DMYGUI_RENDERSYSTEM=1 \
         -DMYGUI_BUILD_DEMOS=OFF -DMYGUI_BUILD_TOOLS=OFF -DMYGUI_BUILD_PLUGINS=OFF \
-        -DMYGUI_DONT_USE_OBSOLETE=ON
+        -DMYGUI_DONT_USE_OBSOLETE=ON -DOPENGL_INCLUDE_DIR="$GL_INCLUDE" -DOPENGL_gl_LIBRARY="$GL_LIBRARY"
     ;;
 support)
     fetch_sources
     build_cmake zlib "$SRC/zlib" -DZLIB_BUILD_EXAMPLES=OFF
+    build_cmake png "$SRC/png" -DPNG_SHARED=OFF -DPNG_STATIC=ON -DPNG_TESTS=OFF -DPNG_TOOLS=OFF
     build_cmake jpeg "$SRC/jpeg" -DENABLE_SHARED=OFF -DENABLE_STATIC=ON -DWITH_SIMD=OFF -DWITH_TOOLS=OFF -DWITH_TESTS=OFF
     build_cmake freetype "$SRC/freetype" -DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BROTLI=ON -DFT_DISABLE_PNG=ON -DFT_DISABLE_BZIP2=ON
     ;;
@@ -85,5 +107,5 @@ ffmpeg)
     make -j"$JOBS"
     make install
     ;;
-*) echo "Usage: $0 fetch|core|support|graphics|ffmpeg" >&2; exit 2 ;;
+*) echo "Usage: $0 fetch|core|support|gl4es|graphics|ffmpeg" >&2; exit 2 ;;
 esac

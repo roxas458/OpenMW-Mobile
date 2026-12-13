@@ -61,8 +61,11 @@ namespace SDLUtil
         int dw, dh;
         SDL_GL_GetDrawableSize(mWindow, &dw, &dh);
 
+        if (w <= 0 || h <= 0 || dw <= 0 || dh <= 0)
+            return false;
         SDL_SetWindowPosition(mWindow, x, y);
-        SDL_SetWindowSize(mWindow, width / (dw / w), height / (dh / h));
+        SDL_SetWindowSize(mWindow, static_cast<int>(static_cast<double>(width) * w / dw),
+            static_cast<int>(static_cast<double>(height) * h / dh));
         return true;
     }
 
@@ -103,7 +106,12 @@ namespace SDLUtil
         SDL_Window* oldWin = SDL_GL_GetCurrentWindow();
         SDL_GLContext oldCtx = SDL_GL_GetCurrentContext();
 
-#if defined(ANDROID) || defined(OPENMW_GL4ES_MANUAL_INIT)
+#if defined(OPENMW_MOBILE_IOS)
+        // SDL UIKit creates the EAGL context. GL4ES uses the GLES2 backend.
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+#elif defined(ANDROID) || defined(OPENMW_GL4ES_MANUAL_INIT)
         int major = 1;
         int minor = 1;
         char* ver = getenv("OPENMW_GLES_VERSION");

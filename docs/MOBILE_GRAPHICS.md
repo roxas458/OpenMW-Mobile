@@ -7,3 +7,6 @@ iOS: native engine entry, path strategy, CMake platform split, app bundle and fr
 Support recipes add zlib, JPEG and FreeType. Boost, ICU, PNG, remaining transitive libraries, static OSG plugin registration and other platform code still need integration. The iOS engine build is conditional on successful configuration and dependency builds. No Xcode/NDK compile, APK/IPA or real device launch has been executed.
 
 Commands are manual; see docs/BUILD.md. No workflows were enabled.
+
+## 0.5.0 status
+GL4ES is now configured for static iOS ARM64, without EGL/X11 or automatic loading; the build copies real GL headers and checks the archive architecture. SDL/EAGL owns the context and existing manual GL4ES initialization supplies driver function pointers. No successful GL4ES build or renderer test yet. OpenSceneGraph and MyGUI remain experimental. The existing Android shader patches are preserved, not wholesale applied to iOS. PNG recipe added; Boost, ICU and further transitive dependencies still need integration. Both manual CI jobs stop at the first failing stage and upload logs. Android APK packaging still requires the missing original OMWFX asset and upstream release SHA gate; do not bypass either. iOS job uploads an unsigned app only if the real engine compiles. Metal is not a renderer backend.
