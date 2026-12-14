@@ -19,8 +19,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential cmake ninja-build autoconf automake libtool pkg-config gettext unzip wget curl patch perl python3 git zlib1g-dev bison flex
+      - name: Setup Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - name: Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;26.1.10909125"
+        shell: bash
+        run: |
+          mkdir -p build/logs
+          command -v sdkmanager
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;26.1.10909125" 2>&1 | tee build/logs/android-sdk.log
       - name: Prepare and compile local engine
         shell: bash
         run: |

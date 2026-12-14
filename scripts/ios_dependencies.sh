@@ -27,7 +27,7 @@ fetch_sources() {
 build_cmake() {
     local name="$1" source="$2"; shift 2
     cmake -S "$source" -B "$BLD/$name" -G Xcode \
-        -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDK" \
+        -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_SYSTEM_PROCESSOR=arm64 -DCMAKE_OSX_SYSROOT="$SDK" \
         -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
         -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO \
         -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_PREFIX_PATH="$PREFIX" \
@@ -54,7 +54,7 @@ gl4es)
     fetch_sources
     # SDL owns the EAGL context; build GL4ES without its native window loader.
     cmake -S "$SRC/gl4es" -B "$BLD/gl4es" -G Xcode \
-        -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDK" \
+        -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_SYSTEM_PROCESSOR=arm64 -DCMAKE_OSX_SYSROOT="$SDK" \
         -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
         -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO \
         -DSTATICLIB=ON -DNOEGL=ON -DNOX11=ON -DNO_LOADER=ON \

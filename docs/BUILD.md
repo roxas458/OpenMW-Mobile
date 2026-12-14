@@ -27,3 +27,6 @@ Android now consumes the committed local engine archive; upstream patches remain
 
 ## 0.5.0 manual validation
 Run GitHub Actions `Android experimental ARM64` or `iOS experimental ARM64` on main. The workflows are workflow_dispatch only. Android attempts the native build and then verified APK packaging; iOS attempts support, core, FFmpeg, GL4ES, OSG/MyGUI and engine compilation. Logs are retained on failure. No successful build is recorded yet. Local iOS: run `bash scripts/ios_dependencies.sh gl4es` before `graphics`. A successful unsigned application still needs device signing; an IPA is not promised.
+
+## 0.5.1 CI fixes
+Initial Android run 49149353573 failed before compilation because sdkmanager was absent. Use android-actions/setup-android to provision command-line tools before SDK package installation. Initial iOS run 49149353595 failed in libjpeg-turbo 3.0.4, whose CMakeLists uses an unquoted CMAKE_SYSTEM_PROCESSOR; set CMAKE_SYSTEM_PROCESSOR=arm64 for iOS cross-compilation. Both fixes require a new CI run; no binary has been validated.
