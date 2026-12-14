@@ -1,6 +1,11 @@
 name: Android experimental ARM64
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - 'build/0.5.2-validation'
+    paths:
+      - '.github/workflows/android-experimental.yml'
 permissions:
   contents: read
 jobs:
