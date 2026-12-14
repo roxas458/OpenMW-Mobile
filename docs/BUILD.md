@@ -30,3 +30,6 @@ Run GitHub Actions `Android experimental ARM64` or `iOS experimental ARM64` on m
 
 ## 0.5.1 CI fixes
 Initial Android run 49149353573 failed before compilation because sdkmanager was absent. Use android-actions/setup-android to provision command-line tools before SDK package installation. Initial iOS run 49149353595 failed in libjpeg-turbo 3.0.4, whose CMakeLists uses an unquoted CMAKE_SYSTEM_PROCESSOR; set CMAKE_SYSTEM_PROCESSOR=arm64 for iOS cross-compilation. Both fixes require a new CI run; no binary has been validated.
+
+## 0.5.2 validation fixes
+Android run 49187508469 installed SDK tools successfully but failed with exit 126 executing include/download-ndk.sh. Preserve executable modes for tracked Android shell scripts and normalize staged shell modes. iOS run 49187508484 compiled JPEG for ARM64 successfully but its install script expected Release/tjbench-static while Xcode emitted Release-iphoneos/tjbench-static. Use Ninja for JPEG to avoid the inconsistent multi-config path. Move a pre-existing build/ios/deps/build/jpeg directory aside before changing generators locally. The runner starts clean. Both fixes need CI confirmation.

@@ -11,6 +11,10 @@ jobs:
       JOBS: '2'
     steps:
       - uses: actions/checkout@v4
+      - name: Ensure Ninja is available
+        shell: bash
+        run: |
+          command -v ninja || brew install ninja
       - name: Compile dependency and engine stages
         shell: bash
         run: |

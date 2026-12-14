@@ -26,7 +26,16 @@ fetch_sources() {
 }
 build_cmake() {
     local name="$1" source="$2"; shift 2
-    cmake -S "$source" -B "$BLD/$name" -G Xcode \
+    local generator=Xcode
+    local extra=()
+    # libjpeg-turbo 3.0.4 installs CLI tools using Release/ instead of
+    # Xcode's Release-iphoneos/. Ninja uses a single output directory.
+    if [[ "$name" == jpeg ]]; then
+        command -v ninja >/dev/null || { echo "Ninja is required for JPEG" >&2; exit 3; }
+        generator=Ninja
+        extra=(-DCMAKE_BUILD_TYPE=Release)
+    fi
+    cmake -S "$source" -B "$BLD/$name" -G "$generator" "${extra[@]}" \
         -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_SYSTEM_PROCESSOR=arm64 -DCMAKE_OSX_SYSROOT="$SDK" \
         -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
         -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO \

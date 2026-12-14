@@ -23,6 +23,10 @@ if [[ ! -d "$WORK" ]]; then
 fi
 [[ -f "$STAMP" && "$(cat "$STAMP")" == "$BUILD_KEY" ]] || { echo "Staged source mismatch; move build/android aside and retry." >&2; exit 3; }
 [[ -f "$WORK/buildscripts/build.sh" && -f "$WORK/app/build.gradle" ]] || exit 3
+# The imported Android snapshot stored shell entry points without executable
+# bits. Normalize only the staged build scripts, never downloaded binaries.
+find "$WORK/buildscripts" -type f -name '*.sh' -exec chmod u+x {} +
+chmod u+x "$WORK/gradlew"
 if [[ ! -f "$ENGINE_ARCHIVE" ]]; then
     git -C "$ROOT" archive --format=tar.gz --prefix=openmw/ -o "$ENGINE_ARCHIVE.tmp" "$ENGINE_REV" -- \
         CMakeLists.txt AUTHORS.md LICENSE apps components cmake extern files docs scripts CI
